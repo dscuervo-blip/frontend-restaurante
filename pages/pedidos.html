@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pedidos — RestauranteApp</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+
+<div class="app-wrapper">
+  <div id="sidebar-container"></div>
+
+  <div class="main-wrapper">
+    <div id="topbar-container"></div>
+
+    <main class="page-content">
+
+      <!-- STATS -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon orange"><i class="fas fa-clock"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="cnt-pendientes">0</div>
+              <div class="stat-label">Pendientes</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-fire"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="cnt-preparando">0</div>
+              <div class="stat-label">Preparando</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="cnt-entregados">0</div>
+              <div class="stat-label">Entregados hoy</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon purple"><i class="fas fa-dollar-sign"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="cnt-ventas" style="font-size:1.2rem;">$0</div>
+              <div class="stat-label">Ventas hoy</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL -->
+      <div class="content-card">
+        <div class="content-card-header">
+          <h6 class="content-card-title">
+            <i class="fas fa-receipt me-2 text-orange"></i>Gestión de Pedidos
+          </h6>
+          <button class="btn btn-primary btn-sm" onclick="PedidosModule.openCreate()">
+            <i class="fas fa-plus me-1"></i>Nuevo Pedido
+          </button>
+        </div>
+
+        <!-- FILTROS -->
+        <div class="content-card-body pb-2">
+          <!-- Status tabs -->
+          <div class="status-tabs" id="status-tabs">
+            <span class="status-tab active" data-estado="" onclick="PedidosModule.setEstadoFilter(this, '')">Todos</span>
+            <span class="status-tab" data-estado="pendiente" onclick="PedidosModule.setEstadoFilter(this, 'pendiente')">
+              <i class="fas fa-clock me-1"></i>Pendiente
+            </span>
+            <span class="status-tab" data-estado="preparando" onclick="PedidosModule.setEstadoFilter(this, 'preparando')">
+              <i class="fas fa-fire me-1"></i>Preparando
+            </span>
+            <span class="status-tab" data-estado="listo" onclick="PedidosModule.setEstadoFilter(this, 'listo')">
+              <i class="fas fa-bell me-1"></i>Listo
+            </span>
+            <span class="status-tab" data-estado="entregado" onclick="PedidosModule.setEstadoFilter(this, 'entregado')">
+              <i class="fas fa-check me-1"></i>Entregado
+            </span>
+            <span class="status-tab" data-estado="cancelado" onclick="PedidosModule.setEstadoFilter(this, 'cancelado')">
+              <i class="fas fa-times me-1"></i>Cancelado
+            </span>
+          </div>
+          <!-- Search -->
+          <div class="filters-bar">
+            <div class="search-box">
+              <i class="fas fa-search search-icon"></i>
+              <input type="text" class="form-control" id="search-pedidos" placeholder="Buscar por # pedido o mesa..." oninput="PedidosModule.filter()">
+            </div>
+          </div>
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Mesa</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Hora</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="pedidos-tbody">
+              <tr>
+                <td colspan="7" class="text-center py-4">
+                  <span class="spinner-border spinner-border-sm me-2"></span>Cargando pedidos...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODAL VER DETALLE PEDIDO -->
+<div class="modal fade" id="pedidoDetalleModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="pedidoDetalleTitle">Detalle del Pedido</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="pedido-detalle-body">
+        <div class="text-center py-4"><span class="spinner-border"></span></div>
+      </div>
+      <div class="modal-footer d-flex justify-content-between">
+        <div id="pedido-estado-btns" class="d-flex gap-2 flex-wrap"></div>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NUEVO PEDIDO -->
+<div class="modal fade" id="pedidoModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">Nuevo Pedido</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="pedido-form" onsubmit="PedidosModule.save(event)" novalidate>
+        <div class="modal-body">
+          <div class="row g-3">
+            <!-- LEFT: mesa + notas -->
+            <div class="col-md-4">
+              <div class="mb-3">
+                <label class="form-label">Mesa <span class="text-danger">*</span></label>
+                <select class="form-select" id="f-ped-mesa" required>
+                  <option value="">Seleccionar mesa...</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Cliente (opcional)</label>
+                <input type="text" class="form-control" id="f-ped-cliente" placeholder="Nombre del cliente">
+              </div>
+              <div>
+                <label class="form-label">Notas para cocina</label>
+                <textarea class="form-control" id="f-ped-notas" rows="3" placeholder="Alergias, instrucciones especiales..."></textarea>
+              </div>
+            </div>
+
+            <!-- RIGHT: product selector + items -->
+            <div class="col-md-8">
+              <label class="form-label">Agregar productos</label>
+              <div class="d-flex gap-2 mb-2">
+                <select class="form-select" id="f-ped-producto">
+                  <option value="">Seleccionar producto...</option>
+                </select>
+                <input type="number" class="form-control" id="f-ped-qty" value="1" min="1" max="99" style="width:80px;" placeholder="Cant.">
+                <button type="button" class="btn btn-outline-primary flex-shrink-0" onclick="PedidosModule.addItem()">
+                  <i class="fas fa-plus"></i>
+                </button>
+              </div>
+
+              <div id="pedido-items-list">
+                <div class="text-muted text-center py-3 border rounded" id="items-empty-msg" style="font-size:.85rem;">
+                  <i class="fas fa-shopping-cart fa-2x d-block mb-2 opacity-50"></i>
+                  Agrega productos al pedido
+                </div>
+              </div>
+
+              <div class="pedido-total-row d-none" id="pedido-total-row">
+                <span class="pedido-total-label">Total estimado:</span>
+                <span class="pedido-total-value" id="pedido-total">$0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="save-pedido-btn">
+            <i class="fas fa-paper-plane me-1"></i>Crear Pedido
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/sidebar.js"></script>
+<script src="../assets/js/pedidos.js"></script>
+<script>
+  Auth.checkAuth();
+  renderLayout('pedidos', 'Gestión de Pedidos');
+  injectSharedModals();
+  PedidosModule.init();
+</script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservas — RestauranteApp</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+
+<div class="app-wrapper">
+  <div id="sidebar-container"></div>
+
+  <div class="main-wrapper">
+    <div id="topbar-container"></div>
+
+    <main class="page-content">
+
+      <!-- STATS -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-calendar-alt"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="cnt-total">0</div>
+              <div class="stat-label">Total reservas</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon orange"><i class="fas fa-clock"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="cnt-pendientes">0</div>
+              <div class="stat-label">Pendientes</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-check-double"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="cnt-confirmadas">0</div>
+              <div class="stat-label">Confirmadas</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon red"><i class="fas fa-ban"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="cnt-canceladas">0</div>
+              <div class="stat-label">Canceladas</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL PRINCIPAL -->
+      <div class="content-card">
+        <div class="content-card-header">
+          <h6 class="content-card-title">
+            <i class="fas fa-calendar-check me-2 text-orange"></i>Gestión de Reservas
+          </h6>
+          <button class="btn btn-primary btn-sm" onclick="ReservasModule.openCreate()">
+            <i class="fas fa-plus me-1"></i>Nueva Reserva
+          </button>
+        </div>
+
+        <!-- FILTROS -->
+        <div class="content-card-body pb-0">
+          <div class="filters-bar">
+            <div class="search-box">
+              <i class="fas fa-search search-icon"></i>
+              <input type="text" class="form-control" id="search-reservas" placeholder="Buscar por cliente o teléfono..." oninput="ReservasModule.filter()">
+            </div>
+            <input type="date" class="form-control" id="filter-fecha" style="width:auto;" onchange="ReservasModule.filter()" title="Filtrar por fecha">
+            <select class="form-select" id="filter-estado" style="width:auto;" onchange="ReservasModule.filter()">
+              <option value="">Todos los estados</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="confirmada">Confirmada</option>
+              <option value="cancelada">Cancelada</option>
+              <option value="completada">Completada</option>
+            </select>
+            <button class="btn btn-outline-secondary btn-sm" onclick="ReservasModule.clearFilters()">
+              <i class="fas fa-times me-1"></i>Limpiar
+            </button>
+          </div>
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Cliente</th>
+                <th>Teléfono</th>
+                <th>Mesa</th>
+                <th>Fecha y Hora</th>
+                <th>Personas</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="reservas-tbody">
+              <tr>
+                <td colspan="8" class="text-center py-4">
+                  <span class="spinner-border spinner-border-sm me-2"></span>Cargando reservas...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODAL CREAR / EDITAR RESERVA -->
+<div class="modal fade" id="reservaModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="reservaModalLabel">Nueva Reserva</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="reserva-form" onsubmit="ReservasModule.save(event)" novalidate>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Nombre del cliente <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="f-res-cliente" required placeholder="Nombre completo">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Teléfono <span class="text-danger">*</span></label>
+              <input type="tel" class="form-control" id="f-res-telefono" required placeholder="+57 300 000 0000">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Mesa <span class="text-danger">*</span></label>
+              <select class="form-select" id="f-res-mesa" required>
+                <option value="">Seleccionar mesa...</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">N° de personas <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" id="f-res-personas" min="1" max="30" required placeholder="Ej: 4">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Fecha <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" id="f-res-fecha" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Hora <span class="text-danger">*</span></label>
+              <input type="time" class="form-control" id="f-res-hora" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Estado</label>
+              <select class="form-select" id="f-res-estado">
+                <option value="pendiente">Pendiente</option>
+                <option value="confirmada">Confirmada</option>
+                <option value="cancelada">Cancelada</option>
+                <option value="completada">Completada</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email (opcional)</label>
+              <input type="email" class="form-control" id="f-res-email" placeholder="cliente@email.com">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Notas especiales</label>
+              <textarea class="form-control" id="f-res-notas" rows="2" placeholder="Alergias, ocasión especial, preferencias..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="save-reserva-btn">
+            <i class="fas fa-save me-1"></i>Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/sidebar.js"></script>
+<script src="../assets/js/reservas.js"></script>
+<script>
+  Auth.checkAuth();
+  renderLayout('reservas', 'Gestión de Reservas');
+  injectSharedModals();
+  ReservasModule.init();
+</script>
+</body>
+</html>

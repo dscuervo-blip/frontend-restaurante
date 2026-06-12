@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Productos — RestauranteApp</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+
+<div class="app-wrapper">
+  <div id="sidebar-container"></div>
+
+  <div class="main-wrapper">
+    <div id="topbar-container"></div>
+
+    <main class="page-content">
+
+      <!-- STATS -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon orange"><i class="fas fa-box-open"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="cnt-total">0</div>
+              <div class="stat-label">Total productos</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="cnt-disponibles">0</div>
+              <div class="stat-label">Disponibles</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon red"><i class="fas fa-times-circle"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="cnt-nodisponibles">0</div>
+              <div class="stat-label">No disponibles</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon purple"><i class="fas fa-tags"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="cnt-categorias">0</div>
+              <div class="stat-label">Categorías</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL -->
+      <div class="content-card">
+        <div class="content-card-header">
+          <h6 class="content-card-title">
+            <i class="fas fa-utensils me-2 text-orange"></i>Gestión de Productos
+          </h6>
+          <div class="d-flex gap-2 flex-wrap">
+            <div class="btn-group view-toggle" role="group">
+              <button class="btn btn-outline-secondary active" id="btn-card-view" onclick="ProductosModule.setView('cards')">
+                <i class="fas fa-th-large"></i>
+              </button>
+              <button class="btn btn-outline-secondary" id="btn-table-view" onclick="ProductosModule.setView('table')">
+                <i class="fas fa-list"></i>
+              </button>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="ProductosModule.openCreate()">
+              <i class="fas fa-plus me-1"></i>Nuevo Producto
+            </button>
+          </div>
+        </div>
+
+        <!-- FILTROS -->
+        <div class="content-card-body pb-0">
+          <div class="filters-bar">
+            <div class="search-box">
+              <i class="fas fa-search search-icon"></i>
+              <input type="text" class="form-control" id="search-productos" placeholder="Buscar producto..." oninput="ProductosModule.filter()">
+            </div>
+            <select class="form-select" id="filter-categoria" style="width:auto;" onchange="ProductosModule.filter()">
+              <option value="">Todas las categorías</option>
+            </select>
+            <select class="form-select" id="filter-disponible" style="width:auto;" onchange="ProductosModule.filter()">
+              <option value="">Disponibilidad</option>
+              <option value="true">Disponible</option>
+              <option value="false">No disponible</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- CARD VIEW -->
+        <div id="view-cards" class="content-card-body">
+          <div class="row g-3" id="productos-grid">
+            <div class="col-12 text-center text-muted py-5">
+              <span class="spinner-border spinner-border-sm me-2"></span>Cargando productos...
+            </div>
+          </div>
+        </div>
+
+        <!-- TABLE VIEW -->
+        <div id="view-table" class="d-none">
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Producto</th>
+                  <th>Categoría</th>
+                  <th>Precio</th>
+                  <th>Disponible</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="productos-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL CREAR / EDITAR PRODUCTO -->
+<div class="modal fade" id="productoModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="productoModalLabel">Nuevo Producto</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="producto-form" onsubmit="ProductosModule.save(event)" novalidate>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label">Nombre del producto <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="f-prod-nombre" required placeholder="Ej: Bandeja Paisa">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Precio (COP) <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="number" class="form-control" id="f-prod-precio" min="0" step="100" required placeholder="25000">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Categoría <span class="text-danger">*</span></label>
+              <select class="form-select" id="f-prod-categoria" required>
+                <option value="">Seleccionar...</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Nueva categoría (opcional)</label>
+              <input type="text" class="form-control" id="f-prod-cat-nueva" placeholder="O escribe una nueva">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Descripción</label>
+              <textarea class="form-control" id="f-prod-descripcion" rows="2" placeholder="Descripción del plato, ingredientes principales..."></textarea>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label">URL de imagen</label>
+              <input type="url" class="form-control" id="f-prod-imagen" placeholder="https://..." oninput="ProductosModule.previewImage(this.value)">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="f-prod-disponible" checked style="width:2.5em;height:1.25em;">
+                <label class="form-check-label fw-600 ms-2" for="f-prod-disponible">Disponible</label>
+              </div>
+            </div>
+            <div class="col-12" id="img-preview-container" style="display:none;">
+              <img id="img-preview" src="" alt="Preview" class="rounded" style="height:120px;object-fit:cover;border:1px solid var(--border);">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="save-producto-btn">
+            <i class="fas fa-save me-1"></i>Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/sidebar.js"></script>
+<script src="../assets/js/productos.js"></script>
+<script>
+  Auth.checkAuth();
+  renderLayout('productos', 'Gestión de Productos');
+  injectSharedModals();
+  ProductosModule.init();
+</script>
+</body>
+</html>

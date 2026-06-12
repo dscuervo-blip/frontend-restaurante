@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mesas — RestauranteApp</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+
+<div class="app-wrapper">
+  <div id="sidebar-container"></div>
+
+  <div class="main-wrapper">
+    <div id="topbar-container"></div>
+
+    <main class="page-content">
+
+      <!-- STATS -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon orange"><i class="fas fa-chair"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="cnt-total">0</div>
+              <div class="stat-label">Total mesas</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="cnt-disponibles">0</div>
+              <div class="stat-label">Disponibles</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon red"><i class="fas fa-times-circle"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="cnt-ocupadas">0</div>
+              <div class="stat-label">Ocupadas</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-bookmark"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="cnt-reservadas">0</div>
+              <div class="stat-label">Reservadas</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL PRINCIPAL -->
+      <div class="content-card">
+        <div class="content-card-header">
+          <h6 class="content-card-title">
+            <i class="fas fa-chair me-2 text-orange"></i>Gestión de Mesas
+          </h6>
+          <div class="d-flex gap-2 align-items-center flex-wrap">
+            <!-- Vista -->
+            <div class="btn-group view-toggle" role="group">
+              <button type="button" class="btn btn-outline-secondary active" id="btn-grid-view" onclick="MesasModule.setView('grid')">
+                <i class="fas fa-th"></i>
+              </button>
+              <button type="button" class="btn btn-outline-secondary" id="btn-list-view" onclick="MesasModule.setView('list')">
+                <i class="fas fa-list"></i>
+              </button>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="MesasModule.openCreate()">
+              <i class="fas fa-plus me-1"></i>Nueva Mesa
+            </button>
+          </div>
+        </div>
+
+        <!-- FILTROS -->
+        <div class="content-card-body pb-0">
+          <div class="filters-bar">
+            <div class="search-box">
+              <i class="fas fa-search search-icon"></i>
+              <input type="text" class="form-control" id="search-mesas" placeholder="Buscar por número o ubicación..." oninput="MesasModule.filter(this.value)">
+            </div>
+            <select class="form-select" id="filter-estado" style="width:auto;" onchange="MesasModule.filter()">
+              <option value="">Todos los estados</option>
+              <option value="disponible">Disponible</option>
+              <option value="ocupada">Ocupada</option>
+              <option value="reservada">Reservada</option>
+              <option value="mantenimiento">Mantenimiento</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- GRID VIEW -->
+        <div id="view-grid" class="content-card-body">
+          <div class="row g-3" id="mesas-grid">
+            <div class="col-12 text-center text-muted py-5">
+              <span class="spinner-border spinner-border-sm me-2"></span>Cargando mesas...
+            </div>
+          </div>
+        </div>
+
+        <!-- LIST VIEW -->
+        <div id="view-list" class="d-none">
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>N°</th>
+                  <th>Capacidad</th>
+                  <th>Ubicación</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="mesas-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODAL CREAR / EDITAR MESA -->
+<div class="modal fade" id="mesaModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="mesaModalLabel">Nueva Mesa</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="mesa-form" onsubmit="MesasModule.save(event)" novalidate>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">Número de mesa <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" id="f-mesa-numero" min="1" required placeholder="Ej: 1">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Capacidad (personas) <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" id="f-mesa-capacidad" min="1" max="20" required placeholder="Ej: 4">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Ubicación</label>
+              <select class="form-select" id="f-mesa-ubicacion">
+                <option value="">Sin especificar</option>
+                <option value="interior">Interior</option>
+                <option value="exterior">Exterior</option>
+                <option value="terraza">Terraza</option>
+                <option value="privado">Salón privado</option>
+                <option value="barra">Barra</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Estado <span class="text-danger">*</span></label>
+              <select class="form-select" id="f-mesa-estado" required>
+                <option value="disponible">Disponible</option>
+                <option value="ocupada">Ocupada</option>
+                <option value="reservada">Reservada</option>
+                <option value="mantenimiento">Mantenimiento</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="save-mesa-btn">
+            <i class="fas fa-save me-1"></i>Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/sidebar.js"></script>
+<script src="../assets/js/mesas.js"></script>
+<script>
+  Auth.checkAuth();
+  renderLayout('mesas', 'Gestión de Mesas');
+  injectSharedModals();
+  MesasModule.init();
+</script>
+</body>
+</html>
